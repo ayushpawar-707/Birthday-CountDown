@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tanvi's 19-Day Love Countdown</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --secondary: #ff8fa3;
+            --accent: #ffb3c1;
+            --light: #fff0f3;
+            --dark: #590d22;
+            --text: #333333;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --gradient: linear-gradient(135deg, #ff4d6d, #ff8fa3);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--light);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(var(--accent) 1px, transparent 2px),
+                radial-gradient(var(--secondary) 1px, transparent 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            background-attachment: fixed;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(89, 13, 34, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient);
+        }
+        
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        
+        .progress-container {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            height: 16px;
+            background: #ffe6ec;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 5%;
+            background: var(--gradient);
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            box-shadow: 0 0 10px rgba(255, 77, 109, 0.4);
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .day-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(89, 13, 34, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(89, 13, 34, 0.15);
+        }
+        
+        .day-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .day-card:hover::after {
+            transform: scaleX(1);
+        }
+        
+        .day-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .locked .day-number {
+            color: #aaa;
+        }
+        
+        .locked::before {
+            content: '🔒';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            opacity: 0.7;
+        }
+        
+        .note {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #444;
+        }
+        
+        .quiz-area {
+            margin-top: 20px;
+        }
+        
+        .quiz-question {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .quiz-option:hover {
+            background: #ffe6ec;
+            transform: translateX(5px);
+        }
+        
+        .submit-btn {
+            background: var(--gradient);
+            color: white;
+            border: nothing;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.4);
+        }
+        
+        .hint {
+            margin-top: 15px;
+            padding: 12px;
+            background: #fff0f3;
+            border-radius: 8px;
+            color: var(--primary);
+            font-style: italic;
+        }
+        
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            animation: float 5s ease-in forwards;
+            color: var(--primary);
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        .final-message {
+            text-align: center;
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(89, 13, 34, 1);
+            margin-top: 30px;
+        }
+        
+        .final-title {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+            display: none;
+        }
+        
+        .gallery-item {
+            height: 180px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-style: italic;
+            transition: all 0.3s ease;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .audio-controls {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .music-btn {
+            background: var(--gradient);
+            color: white;
+            border: nothing;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .music-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .days-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 15px;
+            }
+            
+            .day-card {
+                padding: 20px 15px;
+                min-height: 120px;
+            }
+            
+            .day-number {
+                font-size: 1.5rem;
+            }
+            
+            .audio-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .title {
+                font-size: 1.8rem;
+            }
+            
+            .days-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="title">💖 Tanvi's Birthday Countdown</h1>
+            <p class="subtitle">A journey of love, memories, and sweet surprises</p>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="currentDay">Day 1</span>
+                    <span id="totalDays">of 19</span>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <div class="days-grid" id="daysGrid"></div>
+            <div id="playArea"></div>
+        </main>
+    </div>
+
+    <div class="hearts-container" id="heartsContainer"></div>
+    <canvas class="confetti" id="confettiCanvas"></canvas>
+
+    <audio id="bgAudio" loop preload="auto">
+        <source src="MySong.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Original quizzes and notes
+        const quizzes = [
+            {"q": "What was the first trip we took together?", "type": "single", "opts": ["Matheran", "Lonavala", "Goa", "Mahabaleshwar"], "ans": [0]}, 
+            {"q": "What was the first gift I gave you?", "type": "single", "opts": ["Penguin soft toy", "Necklace", "Perfume", "Chocolates"], "ans": [0]}, 
+            {"q": "What's our go-to street food?", "type": "single", "opts": ["Masala puri", "Momos", "Pizza", "Burger"], "ans": [0]}, 
+            {"q": "Which dish do we both enjoy a lot?", "type": "single", "opts": ["Dalbati", "Pasta", "Sandwich", "Pav Bhaji"], "ans": [0]}, 
+            {"q": "Who proposed first?", "type": "single", "opts": ["Me", "You", "Your friend", "No one"], "ans": [1]}, 
+            {"q": "When did you propose to me?", "type": "single", "opts": ["14th Feb", "1st Sept", "23rd Aug", "31st Dec"], "ans": [2]}, 
+            {"q": "What's one of your dreams that I love?", "type": "single", "opts": ["Buy a beach house", "Start a bakery", "Travel the world in a bus", "Become a pilot"], "ans": [0]}, 
+            {"q": "Where do you love to travel a lot?", "type": "single", "opts": ["Metro", "Rickshaw", "Bike", "Taxi"], "ans": [0]}, 
+            {"q": "What's my favorite thing about being in your arms?", "type": "single", "opts": ["Feeling at peace", "Scrolling Instagram", "Watching reels", "Planning trips"], "ans": [0]}, 
+            {"q": "Which of these do I find super cute about you?", "type": "multi", "opts": ["The way you laugh", "Your shoes", "Your handwriting", "Your selfies"], "ans": [0, 2, 3]}, 
+            {"q": "What do you usually give me during showers?", "type": "single", "opts": ["Back scrub", "Towel", "Soap", "Comb"], "ans": [0]}, 
+            {"q": "What do I call you sometimes?", "type": "multi", "opts": ["Softy", "Niggi", "Baddie", "Stranger"], "ans": [0, 1, 2]}, 
+            {"q": "What's my favorite cuddling moment?", "type": "single", "opts": ["Sleeping in your arms", "Watching Netflix", "Long calls", "Eating dinner"], "ans": [0]}, 
+            {"q": "What do we often watch together?", "type": "single", "opts": ["Netflix", "YouTube", "Prime Video", "Hotstar"], "ans": [0]}, 
+            {"q": "What's one thing about you that always makes my day brighter?", "type": "single", "opts": ["How you laugh at my dumb jokes", "Your selfies", "Your shopping habits", "Your cooking"], "ans": [0]}, 
+            {"q": "Which animal connects to our first gift?", "type": "single", "opts": ["Penguin", "Panda", "Dog", "Cat"], "ans": [0]}, 
+            {"q": "How long have we been together?", "type": "single", "opts": ["7 months", "3 months", "1 year", "5 months"], "ans": [0]}, 
+            {"q": "What do you sometimes get from me that you find annoying (but I find cute)?", "type": "single", "opts": ["Teasing", "Surprises", "Silence", "Food delivery"], "ans": [0]}, 
+            {"q": "What do I want to celebrate with you every month?", "type": "single", "opts": ["Our proposal anniversary", "Friendship Day", "Independence Day", "Valentine's Day"], "ans": [0]}
+        ];
+
+        const notes = [
+            "Hey Softy, countdown begins! 19 days till the world celebrates the day you were born, but I celebrate you every day 💫.",
+            "Niggi, do you know your laugh at my dumb jokes is my favorite sound in the universe? Keep laughing at me, please 😏.",
+            "Remember our first trip to Matheran? I'd relive that day a thousand times just to see that smile again 🌿.",
+            "Baddie, you may act tough, but I know you're the softest soul when I'm in your arms 🫂.",
+            "The penguin soft toy was cute… but let's be honest, you're the real penguin in my life 🐧💙.",
+            "Every time we eat masala puri together, it tastes better than any fancy dinner. That's our flavor 🥰.",
+            "Dalbati with you >>>> any 5-star meal. I think we should open a 'Couple's Dhaba' one day 😜.",
+            "I love how you get annoyed at me for no reason. Don't stop, I secretly find it the cutest thing ever 🙈.",
+            "Metro rides might be ordinary for others, but with you, they feel like tiny adventures 🚇❤️.",
+            "You're a great cook, but my favorite recipe of yours is 'a pinch of sass + a handful of love.' 😉",
+            "The way you scrub my back during showers—softy, even spas can't compete with you 🫧🔥.",
+            "It's been 7 months together, but the way you proposed on Aug 23rd made me fall for you all over again 💍.",
+            "Baby, your dream is a beach house. Mine? You, me, and that beach house. Forever 🏖️.",
+            "Sometimes, I wonder how heaven feels… then I sleep in your arms, and I stop wondering 💤❤️.",
+            "You're the only person who makes me want to argue, just so I can hear your cute angry voice 😆.",
+            "Niggi, if I could bottle your smile, the world would never need sunshine again 🌞💖.",
+            "That first penguin toy was just a start—one day I'll gift you the whole toy shop (and maybe a real penguin too 🐧).",
+            "You don't even realize how magical you are. I fall in love with you more every single day, Softy ✨.",
+            "<div class='final-message'><h2 class='final-title'>Happy Birthday, Tanvi, my Softy 🤍</h2><p>Seven months with you have been nothing short of magic. Your laugh at my dumb jokes, the way you get adorably annoyed, the warmth of your arms at night—it all feels like home.</p><p>From our first trip to Matheran 🌿, to the penguin I gave you 🐧, to every masala puri and dalbati we've shared—these little moments are my treasures. You proposed to me on August 23rd, and since then, I've known one thing with absolute certainty: my world is brighter because you are in it.</p><p>You dream of a beach house by the sea, Tanvi… my dream is simply you, in that house, in every house, in every lifetime.</p><p>Today, the world celebrates your birthday—but I celebrate you every single day. My best friend, my baddie, my penguin, my forever.</p><p><strong>And because you deserve words as beautiful as you, here's my heart in poetry:</strong></p><div style='font-style:italic; margin:20px; padding:15px; border-left:3px solid #ff4d6d; background: rgba(255, 77, 109, 0.05);'>You are my penguin 🐧, my laughter,<br>my metro adventure, my cuddle heaven.<br><br>From masala puri dates to beach house dreams,<br>from August 23rd to forever—<br>I choose you, every single day.<br><br>Happy Birthday, Tanvi 🤍<br>I love you endlessly.</div></div>"
+        ];
+
+        const memoryImages = [
+            "https://placehold.co/300x300/ff4d6d/white?text=Our+First+Trip",
+            "https://placehold.co/300x300/ff8fa3/white?text=Special+Date",
+            "https://placehold.co/300x300/ffb3c1/white?text=Penguin+Gift",
+            "https://placehold.co/300x300/ff4d6d/white?text=Metro+Adventures",
+            "https://placehold.co/300x300/ff8fa3/white?text=Cooking+Together",
+            "https://placehold.co/300x300/ffb3c1/white?text=Beach+Dreams"
+        ];
+
+        // App initialization
+        const TOTAL_DAYS = 19;
+        let currentDayIndex = 0;
+        
+        const daysGrid = document.getElementById('daysGrid');
+        const progressFill = document.getElementById('progressFill');
+        const currentDayEl = document.getElementById('currentDay');
+        const totalDaysEl = document.getElementById('totalDays');
+        const playArea = document.getElementById('playArea');
+        const bgAudio = document.getElementById('bgAudio');
+        const heartsContainer = document.getElementById('heartsContainer');
+
+        // Initialize the app
+        function init() {
+            // Calculate the current day based on the start date
+            calculateCurrentDay();
+            
+            // Render the UI
+            renderDays();
+            updateProgress();
+        }
+
+        function calculateCurrentDay() {
+            const startDateStr = localStorage.getItem('countdown_start_date');
+            
+            if (!startDateStr) {
+                // First time user - set start date to today
+                const today = new Date();
+                localStorage.setItem('countdown_start_date', today.toISOString());
+                currentDayIndex = 1; // Start at Day 2 (changed from 0 to 1)
+                return;
+            }
+            
+            const startDate = new Date(startDateStr);
+            const today = new Date();
+            
+            // Calculate difference in days
+            const timeDiff = today.getTime() - startDate.getTime();
+            const daysDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
+            
+            // Set current day index (0-based)
+            currentDayIndex = Math.min(daysDiff + 1, TOTAL_DAYS - 1); // Added +1 to start from day 2
+        }
+
+        function updateProgress() {
+            const progress = ((currentDayIndex + 1) / TOTAL_DAYS) * 100;
+            progressFill.style.width = `${progress}%`;
+            currentDayEl.textContent = `Day ${currentDayIndex + 1}`;
+            totalDaysEl.textContent = `of ${TOTAL_DAYS}`;
+        }
+
+        function renderDays() {
+            daysGrid.innerHTML = '';
+            
+            for (let i = 0; i < TOTAL_DAYS; i++) {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                dayCard.innerHTML = `<div class="day-number">${i + 1}</div>`;
+                
+                if (i > currentDayIndex) {
+                    dayCard.classList.add('locked');
+                } else {
+                    dayCard.addEventListener('click', () => showDayContent(i));
+                }
+                
+                daysGrid.appendChild(dayCard);
+            }
+        }
+
+        function showDayContent(dayIndex) {
+            const solved = localStorage.getItem(`day_${dayIndex}_solved`) === 'true';
+            
+            if (!solved) {
+                showQuiz(dayIndex);
+            } else {
+                showNote(dayIndex);
+            }
+        }
+
+        function showQuiz(dayIndex) {
+            const quiz = quizzes[dayIndex];
+            
+            let optionsHTML = '';
+            if (quiz.type === 'single') {
+                quiz.opts.forEach((opt, idx) => {
+                    optionsHTML += `
+                        <label class="quiz-option">
+                            <input type="radio" name="quiz-answer" value="${idx}">
+                            <span>${opt}</span>
+                        </label>
+                    `;
+                });
+            } else {
+                quiz.opts.forEach((opt, idx) => {
+                    optionsHTML += `
+                        <label class="quiz-option">
+                            <input type="checkbox" name="quiz-answer" value="${idx}">
+                            <span>${opt}</span>
+                        </label>
+                    `;
+                });
+            }
+            
+            playArea.innerHTML = `
+                <div class="note">
+                    <div class="quiz-area">
+                        <div class="quiz-question">${quiz.q}</div>
+                        <div class="quiz-options">${optionsHTML}</div>
+                        <button class="submit-btn" onclick="checkAnswer(${dayIndex})">Submit Answer</button>
+                        <div class="hint" id="hint"></div>
+                    </div>
+                </div>
+            `;
+            
+            playArea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function checkAnswer(dayIndex) {
+            const quiz = quizzes[dayIndex];
+            const hintEl = document.getElementById('hint');
+            let selected = [];
+            
+            if (quiz.type === 'single') {
+                const selectedOption = document.querySelector('input[name="quiz-answer"]:checked');
+                if (!selectedOption) {
+                    hintEl.textContent = 'Please select an answer';
+                    return;
+                }
+                selected = [parseInt(selectedOption.value)];
+            } else {
+                const selectedOptions = document.querySelectorAll('input[name="quiz-answer"]:checked');
+                if (selectedOptions.length === 0) {
+                    hintEl.textContent = 'Please select at least one option';
+                    return;
+                }
+                selectedOptions.forEach(opt => selected.push(parseInt(opt.value)));
+            }
+            
+            const correct = JSON.stringify(quiz.ans.sort());
+            const given = JSON.stringify(selected.sort());
+            
+            if (correct === given) {
+                localStorage.setItem(`day_${dayIndex}_solved`, 'true');
+                createHearts();
+                if (dayIndex === 9 || dayIndex === 18) createConfetti();
+                
+                setTimeout(() => {
+                    showNote(dayIndex);
+                }, 1000);
+            } else {
+                hintEl.textContent = 'Not quite right, try again!';
+            }
+        }
+
+        function showNote(dayIndex) {
+            playArea.innerHTML = `
+                <div class="note">
+                    ${notes[dayIndex]}
+                    ${dayIndex === 18 ? `
+                        <div class="gallery">
+                            ${memoryImages.map(img => `
+                                <div class="gallery-item">
+                                    <img src="${img}" width="100%" height="100%" style="object-fit: cover;">
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="audio-controls">
+                            <button class="music-btn" onclick="toggleMusic()">🎵 Play Birthday Song</button>
+                            <button class="music-btn" onclick="stopMusic()">🔇 Stop Music</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            playArea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function createHearts() {
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '❤️';
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.animationDuration = `${3 + Math.random() * 4}s`;
+                heartsContainer.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, 5000);
+            }
+        }
+
+        function createConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const confettiPieces = [];
+            const colors = ['#ff4d6d', '#ff8fa3', '#ffb3c1', '#c9184a', '#ffccd5'];
+            
+            for (let i = 0; i < 150; i++) {
+                confettiPieces.push({
+                    x: Math.random() * canvas.width,
+                    y: -Math.random() * canvas.height,
+                    size: Math.random() * 10 + 5,
+                    speed: Math.random() * 5 + 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 10 - 5
+                });
+            }
+            
+            let animationId;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                let stillAnimating = false;
+                
+                for (let i = 0; i < confettiPieces.length; i++) {
+                    const piece = confettiPieces[i];
+                    
+                    piece.y += piece.speed;
+                    piece.x += Math.sin(piece.y / 30) * 1.5;
+                    piece.rotation += piece.rotationSpeed;
+                    
+                    if (piece.y < canvas.height) {
+                        stillAnimating = true;
+                    }
+                    
+                    ctx.save();
+                    ctx.translate(piece.x, piece.y);
+                    ctx.rotate(piece.rotation * Math.PI / 180);
+                    ctx.fillStyle = piece.color;
+                    ctx.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size);
+                    ctx.restore();
+                }
+                
+                if (stillAnimating) {
+                    animationId = requestAnimationFrame(animate);
+                } else {
+                    cancelAnimationFrame(animationId);
+                }
+            }
+            
+            animate();
+            
+            setTimeout(() => {
+                cancelAnimationFrame(animationId);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }, 5000);
+        }
+
+        function toggleMusic() {
+            if (bgAudio.paused) {
+                bgAudio.play();
+            }
+        }
+        
+        function stopMusic() {
+            if (!bgAudio.paused) {
+                bgAudio.pause();
+            }
+        }
+
+        // Initialize the app when the page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
